@@ -5,8 +5,12 @@ A modular AI ecosystem focused on frame-based image generation, training, and vi
 ## Components
 
 - **Training**  
-  [FrameForge2](https://github.com/MythosMachina/FrameForge2)  
+  [FrameForge](https://github.com/MythosMachina/FrameForge)  
   AI training, dataset preparation, and orchestration within the Frame ecosystem.
+
+- **Training (Next Gen)**  
+  [FrameForge2](https://github.com/MythosMachina/FrameForge2)  
+  Successor to FrameForge with an in-house trainer and improved pipeline reporting integration.
 
 - **Viewing**  
   [FrameView](https://github.com/MythosMachina/FrameView)  
