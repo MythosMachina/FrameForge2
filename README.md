@@ -31,6 +31,8 @@ End-to-end dataset and LoRA training pipeline that turns ZIP uploads into clean,
 
 FrameForge2 is the successor to FrameForge. It replaces the former Kohya-based trainer with an in-house trainer and adds tighter pipeline integration with reporting.
 
+FrameForge2 is not production-ready yet and still needs significant refinement. Training is possible, but results do not meet quality targets.
+
 > FrameForge2 is designed for fictional, stylized, and synthetic content.  
 > Use on real individuals without consent is explicitly discouraged.
 
