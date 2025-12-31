@@ -5,7 +5,7 @@ A modular AI ecosystem focused on frame-based image generation, training, and vi
 ## Components
 
 - **Training**  
-  [FrameForge](https://github.com/MythosMachina/FrameForge)  
+  [FrameForge2](https://github.com/MythosMachina/FrameForge2)  
   AI training, dataset preparation, and orchestration within the Frame ecosystem.
 
 - **Viewing**  
@@ -17,7 +17,7 @@ A modular AI ecosystem focused on frame-based image generation, training, and vi
   Generative image AI of the Frame ecosystem.  
   _Work in Progress_
 
-# FrameForge
+# FrameForge2
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.x-blue.svg)](https://www.python.org/)
@@ -25,10 +25,12 @@ A modular AI ecosystem focused on frame-based image generation, training, and vi
 
 End-to-end dataset and LoRA training pipeline that turns ZIP uploads into clean, tagged image datasets with a web-first workflow. Best use in combination with Grok Imagine Image to Video.
 
-> FrameForge is designed for fictional, stylized, and synthetic content.  
+FrameForge2 is the successor to FrameForge. It replaces the former Kohya-based trainer with an in-house trainer and adds tighter pipeline integration with reporting.
+
+> FrameForge2 is designed for fictional, stylized, and synthetic content.  
 > Use on real individuals without consent is explicitly discouraged.
 
->Important Notice: FrameForge is currently only for PonyXL training calibrated. More will follow if demand comes.
+>Important Notice: FrameForge2 is currently only for PonyXL training calibrated. More will follow if demand comes.
 
 ## Features
 - Pipeline stages: import → select → crop → tag → train → package.
@@ -79,7 +81,7 @@ For UI usage and workflows, see the docs:
 - Services: `systemd/frameforge-*.service`
 
 ## Security
-FrameForge is intended for local use only. Do not expose it to the public internet.
+FrameForge2 is intended for local use only. Do not expose it to the public internet.
 
 ## License
 MIT
