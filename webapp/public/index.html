@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FrameForge Control</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="logo-block">
+        <div class="gear"></div>
+        <div class="wordmark">
+          <span class="brand">FrameForge</span>
+          <span class="tagline">automate. refine. deliver.</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#queue">Dashboard</a>
+        <a href="#upload">Upload</a>
+        <a href="#autochar">AutoChar</a>
+        <a href="#trainer">Trainer</a>
+        <a href="#docs">Documentation</a>
+        <a href="#settings">Settings</a>
+      </nav>
+      <button class="status-pill" id="system-status-pill" onclick="location.hash='#system'">
+        <span class="dot dot-green"></span> <span class="orch-label">System Status</span>
+      </button>
+    </header>
+
+    <main>
+      <section data-section="hero" class="panel hero hidden">
+        <div>
+          <h1>Ship datasets with factory-grade control</h1>
+          <p>Upload, configure, and monitor FrameForge runs with a steampunk-inspired command center. GPU-aware, queue-driven, and ready for production.</p>
+          <div class="cta">
+            <a class="btn primary" href="#upload">Start a run</a>
+            <a class="btn ghost" href="#queue">View live queue</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-metric">
+            <div class="metric-value">06</div>
+            <div class="metric-label">Concurrent Slots</div>
+          </div>
+          <div class="hero-metric">
+            <div class="metric-value">18m</div>
+            <div class="metric-label">Avg. Runtime</div>
+          </div>
+          <div class="hero-metric">
+            <div class="metric-value">GPU</div>
+            <div class="metric-label">CUDA enabled</div>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="upload" class="panel">
+        <form class="upload-form upload-layout" enctype="multipart/form-data">
+          <div class="upload-left">
+            <div class="panel-header">
+              <h2>New Dataset Run</h2>
+              <p>Upload ZIP, choose type and modes. Each submission gets a unique 6-digit RunID.</p>
+            </div>
+            <label class="field file-column">
+            <span>Dataset ZIP</span>
+            <div class="file-drop tall">
+              <input type="file" name="zip" accept=".zip" multiple>
+              <p>Drag & drop or click to select (multiple allowed)</p>
+              <div class="file-name" id="selected-file"></div>
+            </div>
+          </label>
+          </div>
+          <div class="form upload-right">
+            <div class="actions upload-actions">
+              <button class="btn primary" type="submit">Launch Run</button>
+              <div class="hint">RunID will prefix the working folder but will be stripped from trigger tags and final downloads.</div>
+              <div class="status-msg" id="upload-msg"></div>
+            </div>
+            <div class="toggle-group">
+              <div class="group-head">
+                <span>Sample prompts</span>
+                <span class="info" data-tip="Override settings prompts for this run only.">i</span>
+              </div>
+              <label class="field">
+                <input type="text" name="samplePrompt1" placeholder="Sample prompt 1 (optional)">
+                <input type="text" name="samplePrompt2" placeholder="Sample prompt 2 (optional)">
+                <input type="text" name="samplePrompt3" placeholder="Sample prompt 3 (optional)">
+              </label>
+            </div>
+          <div class="field">
+            <span>Notes / tags</span>
+            <input type="text" name="note" placeholder="Optional note for history">
+          </div>
+          </div>
+          <div class="form compact">
+            <div class="toggle-group">
+              <div class="group-head">
+                <span>Training & Performance</span>
+                <span class="info" data-tip="GPU usage and optional LoRA training.">i</span>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" name="train">
+                <span>train</span>
+                <span class="info" data-tip="Plan and run LoRA training on the finished dataset (GPU required).">i</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" name="gpu">
+                <span>use GPU when available</span>
+                <span class="info" data-tip="Accelerate autotagging with CUDA if present. Training always uses GPU.">i</span>
+              </label>
+              <label class="field">
+                <span>Train profile</span>
+                <select name="trainProfileCategory" id="train-profile-category"></select>
+                <select name="trainProfile" id="train-profile">
+                  <option value="">loading...</option>
+                </select>
+                <span class="info" data-tip="Choose the training recipe applied to LoRA runs. Balanced = mid quality/speed; Fast = legacy quicker setup.">i</span>
+              </label>
+            </div>
+            <div class="toggle-group">
+              <div class="group-head">
+                <span>Tagging</span>
+                <span class="info" data-tip="Controls tagging and cleanup stages.">i</span>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" name="manualTagging">
+                <span>manual tagging</span>
+                <span class="info" data-tip="Pause after crop/flip so tags can be edited manually. Autotag/autochar will be skipped.">i</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" name="autotag">
+                <span>autotag</span>
+                <span class="info" data-tip="Generate tags for each image with the selected model.">i</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" name="autochar">
+                <span>autochar</span>
+                <span class="info" data-tip="Remove unwanted tags using the AutoChar preset(s) you select. Runs after autotag.">i</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" name="tagverify">
+                <span>tagverify (legacy)</span>
+                <span class="info" data-tip="Legacy color check: drops color tags that fail an HSV mask test. Use with autotag if needed.">i</span>
+              </label>
+              <label class="field" id="autochar-presets-wrap">
+                <span>AutoChar presets (multi-select)</span>
+                <select name="autocharPresets" id="autochar-presets" multiple size="5">
+                  <option value="">(no preset)</option>
+                  <option value="human">human</option>
+                  <option value="furry">furry</option>
+                  <option value="dragon">dragon</option>
+                  <option value="daemon">daemon</option>
+                  <option value="default">default</option>
+                </select>
+                <div class="hint">Leave empty to apply no preset; only TagVerify (legacy, if enabled) will adjust tags.</div>
+              </label>
+            </div>
+            <div class="toggle-group">
+              <div class="group-head">
+                <span>Input & Processing</span>
+                <span class="info" data-tip="Pre-processing for incoming media.">i</span>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" name="facecap">
+                <span>facecap</span>
+                <span class="info" data-tip="While capping videos, detect faces and save crops to boost face coverage.">i</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" name="imagesOnly">
+                <span>images only</span>
+                <span class="info" data-tip="Skip video capping/archive; treat input as already-capped images.">i</span>
+              </label>
+            </div>
+          </div>
+          <div class="staged-block staged-center">
+            <div class="staged-head">
+              <span>Staged files</span>
+              <span class="info" data-tip="Files upload immediately and stay staged for 5 minutes. Click Launch to create jobs.">i</span>
+            </div>
+            <div id="staged-list" class="staged-list">
+              <div class="hint">Drop ZIPs to start staging. Staged items will appear here.</div>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section data-section="manual" class="panel hidden">
+        <header class="panel-header">
+          <h2>Manual Tagging</h2>
+          <p class="muted">Edit tags per image, apply bulk updates, then resume the pipeline.</p>
+        </header>
+        <div class="manual-toolbar">
+          <div class="manual-controls">
+            <label class="field">
+              <span>Search</span>
+              <input type="text" id="manual-search" placeholder="Search filename or tags">
+            </label>
+            <label class="inline">
+              <input type="checkbox" id="manual-face-only">
+              <span>face only</span>
+            </label>
+          </div>
+          <div class="manual-bulk">
+            <label class="field">
+              <span>Add tags</span>
+              <input type="text" id="manual-bulk-add" placeholder="tag1, tag2">
+            </label>
+            <label class="field">
+              <span>Remove tags</span>
+              <input type="text" id="manual-bulk-remove" placeholder="tag1, tag2">
+            </label>
+            <div class="actions">
+              <button class="btn secondary" id="manual-apply-add">Apply add</button>
+              <button class="btn secondary" id="manual-apply-remove">Apply remove</button>
+            </div>
+          </div>
+          <div class="actions manual-actions">
+            <button class="btn secondary" id="manual-save">Save changes</button>
+            <button class="btn primary" id="manual-resume">Resume pipeline</button>
+            <button class="btn ghost" id="manual-back">Back to queue</button>
+            <div class="status-msg" id="manual-msg"></div>
+          </div>
+        </div>
+        <div class="manual-tags">
+          <div class="manual-tags-head">
+            <div>
+              <h3>Tag overview</h3>
+              <p class="muted small">Click tags to select, then remove across the dataset.</p>
+            </div>
+            <label class="field" style="margin-left:auto; min-width: 220px;">
+              <span>Filter tags</span>
+              <input type="text" id="manual-tags-filter" placeholder="type to filter">
+            </label>
+            <div class="actions">
+              <button class="btn secondary" id="manual-tags-remove">Remove selected</button>
+              <button class="btn ghost" id="manual-tags-refresh">Refresh</button>
+            </div>
+          </div>
+          <div class="manual-tags-list" id="manual-tags-list"></div>
+        </div>
+        <div class="manual-grid" id="manual-grid"></div>
+        <div class="actions" style="margin-top: 10px;">
+          <button class="btn ghost" id="manual-load-more">Load more</button>
+        </div>
+      </section>
+
+      <section data-section="system" class="panel hidden">
+        <header class="panel-header">
+          <h2>System Status</h2>
+          <p class="muted">Live state of WebApp, Initiator, Orchestrator, Finisher</p>
+        </header>
+        <div id="system-status-list" class="status-grid"></div>
+      </section>
+
+      <section data-section="queue" class="panel hidden">
+        <div class="panel-header">
+          <h2>Dashboard</h2>
+          <p>Live queue, active work, and recent history at a glance.</p>
+        </div>
+        <div class="grid-3" id="dashboard-columns">
+          <div>
+            <h3 class="subhead">Queue</h3>
+            <div class="cards" id="queue-list">
+              <div class="empty">
+                <p>No queued runs. Submit a dataset to start the pipeline.</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="subhead">In Progress</h3>
+            <div class="cards" id="active-list">
+              <div class="empty">
+                <p>No active runs. Queue a dataset to begin.</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="subhead">History</h3>
+            <div class="cards" id="history-list">
+              <div class="card empty">
+                <p>No finished datasets yet. Completed runs will appear here with download links.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="settings" class="panel hidden">
+        <div class="panel-header">
+          <h2>Settings</h2>
+          <p>Pipeline knobs (stored in DB). Applied on next run; Launch uses current values.</p>
+        </div>
+        <div class="settings-shell">
+          <aside class="settings-rail">
+            <div class="settings-rail-card">
+              <div class="settings-rail-title">Queue Control</div>
+              <div class="queue-control">
+                <div class="queue-meta">
+                  <div>
+                    <div class="name">Queue Mode</div>
+                    <div class="muted small">Start/Pause/Stop orchestrator processing.</div>
+                  </div>
+                  <div class="pill" id="queue-mode">–</div>
+                </div>
+                <div class="muted small" id="queue-status-text">status: unknown</div>
+                <div class="muted small">Active run: <span id="queue-active">–</span></div>
+                <div class="queue-actions">
+                  <button class="btn" id="queue-start">Start</button>
+                  <button class="btn" id="queue-pause">Pause</button>
+                  <button class="btn" id="queue-stop">Stop</button>
+                  <button class="btn" id="queue-restart">Restart</button>
+                  <button class="btn" id="queue-refresh">Refresh</button>
+                </div>
+                <div class="status-msg" id="queue-msg"></div>
+              </div>
+            </div>
+            <div class="settings-tabs">
+              <button class="tab active" data-tab="settings-main">Core</button>
+              <button class="tab" data-tab="settings-tagger">Tagger</button>
+              <button class="tab" data-tab="settings-notifications">Notifications</button>
+            </div>
+          </aside>
+          <div class="settings-content">
+            <div class="settings-tab" data-tab-panel="settings-main">
+              <div class="settings-grid">
+            <div class="setting-group">
+              <div class="group-head">
+                <span>Queue</span>
+                <span class="info" data-tip="Controls how many jobs run in parallel.">i</span>
+              </div>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Parallel jobs</div>
+                  <div class="muted small">Max concurrent pipeline runs (GPU sharing applies).</div>
+                </div>
+                <input type="number" id="setting-parallel_jobs" min="1" max="4" step="1">
+              </label>
+            </div>
+            <div class="setting-group">
+              <div class="group-head">
+                <span>Capping</span>
+                <span class="info" data-tip="Controls frame extraction from videos.">i</span>
+              </div>
+              <label class="setting-row">
+                <div>
+                  <div class="name">FPS</div>
+                  <div class="muted small">Frames per second during capping.</div>
+                </div>
+                <input type="number" id="setting-capping_fps" min="1" max="60" step="1">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">JPEG quality</div>
+                  <div class="muted small">ffmpeg qscale (2 = near-lossless, lower is higher quality).</div>
+                </div>
+                <input type="number" id="setting-capping_jpeg_quality" min="1" max="31" step="1">
+              </label>
+            </div>
+            <div class="setting-group">
+              <div class="group-head">
+                <span>Selection</span>
+                <span class="info" data-tip="How frames are picked before cropping.">i</span>
+              </div>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Target per character</div>
+                  <div class="muted small">Max selected before cropping (final cap still applies).</div>
+                </div>
+                <input type="number" id="setting-selection_target_per_character" min="1" max="100" step="1">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Face quota</div>
+                  <div class="muted small">Target count of face-close shots within the 40 picks.</div>
+                </div>
+                <input type="number" id="setting-selection_face_quota" min="0" max="40" step="1">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Hamming threshold</div>
+                  <div class="muted small">Minimum pHash distance for diversity (primary).</div>
+                </div>
+                <input type="number" id="setting-selection_hamming_threshold" min="1" max="64" step="1">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Hamming relaxed</div>
+                  <div class="muted small">Fallback pHash distance if not enough picks.</div>
+                </div>
+                <input type="number" id="setting-selection_hamming_relaxed" min="1" max="64" step="1">
+              </label>
+            </div>
+            <div class="setting-group">
+              <div class="group-head">
+                <span>Autotag</span>
+                <span class="info" data-tip="Default thresholds when not overridden per run.">i</span>
+              </div>
+              <label class="setting-row">
+                <div>
+                  <div class="name">General threshold</div>
+                  <div class="muted small">Score cutoff for general tags.</div>
+                </div>
+                <input type="number" id="setting-autotag_general_threshold" min="0" max="1" step="0.01">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Character threshold</div>
+                  <div class="muted small">Score cutoff for character tags.</div>
+                </div>
+                <input type="number" id="setting-autotag_character_threshold" min="0" max="1" step="0.01">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Max tags</div>
+                  <div class="muted small">Maximum tags per image (including trigger).</div>
+                </div>
+                <input type="number" id="setting-autotag_max_tags" min="1" max="100" step="1">
+              </label>
+            </div>
+            <div class="setting-group">
+              <div class="group-head">
+                <span>Output</span>
+                <span class="info" data-tip="Final caps on produced images.">i</span>
+              </div>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Max images per set</div>
+                  <div class="muted small">After crop/flip, trim to this count; overflow moves to <code>_overflow</code>.</div>
+                </div>
+                <input type="number" id="setting-output_max_images" min="50" max="2000" step="10">
+              </label>
+            </div>
+          </div>
+              <div class="actions" style="margin-top: 12px;">
+                <button class="btn primary" id="settings-save">Save Settings</button>
+                <button class="btn danger" id="settings-prune">Prune Workdirs</button>
+                <div class="status-msg" id="settings-msg"></div>
+                <div class="hint">Prune clears work/staging/final folders and jobs. Not reversible.</div>
+              </div>
+            </div>
+            <div class="settings-tab hidden" data-tab-panel="settings-tagger">
+              <div class="setting-group">
+                <div class="group-head">
+                  <span>Hugging Face</span>
+                  <span class="info" data-tip="Token is stored in DB and used for model downloads.">i</span>
+                </div>
+                <label class="setting-row">
+                  <div>
+                    <div class="name">HF token</div>
+                    <div class="muted small">Needed for private models or higher rate limits.</div>
+                  </div>
+                  <input type="password" id="setting-hf_token" placeholder="hf_...">
+                </label>
+              </div>
+              <div class="setting-group">
+                <div class="group-head">
+                  <span>Download / Switch model</span>
+                  <span class="info" data-tip="Provide a repo id or full HF link. Downloads config, tags, and weights.">i</span>
+                </div>
+                <label class="setting-row">
+                  <div>
+                    <div class="name">Quick picks</div>
+                    <div class="muted small">Choose a curated tagger by style.</div>
+                  </div>
+                  <select id="tagger-preset">
+                    <option value="">Select a model...</option>
+                    <optgroup label="General">
+                      <option value="SmilingWolf/wd-eva02-large-tagger-v3">EVA02 Large (default)</option>
+                    </optgroup>
+                    <optgroup label="Anime">
+                      <option value="SmilingWolf/wd-swinv2-tagger-v3">SwinV2 (anime-leaning)</option>
+                      <option value="SmilingWolf/wd-convnext-tagger-v3">ConvNeXt (anime-leaning)</option>
+                    </optgroup>
+                    <optgroup label="Realistic">
+                      <option value="SmilingWolf/wd-swinv2-tagger-v3">SwinV2 (realistic)</option>
+                      <option value="SmilingWolf/wd-convnext-tagger-v3">ConvNeXt (realistic)</option>
+                    </optgroup>
+                  </select>
+                </label>
+                <div class="muted small" id="tagger-preset-status"></div>
+                <label class="field">
+                  <span>Repo ID or link</span>
+                  <input type="text" id="tagger-repo-id" placeholder="e.g. SmilingWolf/wd-eva02-large-tagger-v3">
+                </label>
+                <div class="actions">
+                  <button class="btn primary" id="tagger-download">Download / Refresh</button>
+                  <div class="status-msg" id="tagger-msg"></div>
+                </div>
+              </div>
+              <div class="setting-group">
+                <div class="group-head">
+                  <span>Local models</span>
+                  <span class="info" data-tip="Models stored under storage/tagger_models.">i</span>
+                </div>
+                <p class="muted small">Current default: <span id="tagger-default">unknown</span></p>
+                <div id="tagger-model-list" class="cards"></div>
+              </div>
+            </div>
+            <div class="settings-tab hidden" data-tab-panel="settings-notifications">
+              <div class="settings-grid">
+            <div class="setting-group">
+              <div class="group-head">
+                <span>Enable</span>
+                <span class="info" data-tip="Master switch plus per-event controls.">i</span>
+              </div>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Notifications enabled</div>
+                  <div class="muted small">Master switch for all notifications.</div>
+                </div>
+                <input type="checkbox" id="setting-notifications_enabled">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Instance label</div>
+                  <div class="muted small">Shown in notification footers.</div>
+                </div>
+                <input type="text" id="setting-instance_label" placeholder="FrameForge">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Instance URL</div>
+                  <div class="muted small">Link target for notifications.</div>
+                </div>
+                <input type="text" id="setting-instance_url" placeholder="https://frameforge.example.com">
+              </label>
+            </div>
+            <div class="setting-group">
+              <div class="group-head">
+                <span>Channels</span>
+                <span class="info" data-tip="Choose which channels receive notifications.">i</span>
+              </div>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Email (SMTP)</div>
+                  <div class="muted small">Enable SMTP delivery.</div>
+                </div>
+                <input type="checkbox" id="setting-notify_channel_email">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Slack</div>
+                  <div class="muted small">Webhook delivery.</div>
+                </div>
+                <input type="checkbox" id="setting-notify_channel_slack">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Discord</div>
+                  <div class="muted small">Webhook delivery.</div>
+                </div>
+                <input type="checkbox" id="setting-notify_channel_discord">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Generic Webhook</div>
+                  <div class="muted small">POST JSON payload to your endpoint (planned).</div>
+                </div>
+                <input type="checkbox" id="setting-notify_channel_webhook">
+              </label>
+              <label class="field">
+                <span>Slack webhook URL</span>
+                <input type="text" id="setting-slack_webhook_url" placeholder="https://hooks.slack.com/...">
+              </label>
+              <label class="field">
+                <span>Discord webhook URL</span>
+                <input type="text" id="setting-discord_webhook_url" placeholder="https://discord.com/api/webhooks/...">
+              </label>
+              <label class="field">
+                <span>Webhook URL</span>
+                <input type="text" id="setting-webhook_url" placeholder="https://example.com/notify">
+              </label>
+              <label class="field">
+                <span>Webhook secret</span>
+                <input type="password" id="setting-webhook_secret" placeholder="optional">
+              </label>
+            </div>
+            <div class="setting-group">
+              <div class="group-head">
+                <span>Events</span>
+                <span class="info" data-tip="Choose which events trigger notifications.">i</span>
+              </div>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Job finished</div>
+                  <div class="muted small">Run transitions to done.</div>
+                </div>
+                <input type="checkbox" id="setting-notify_job_finish">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Job failed</div>
+                  <div class="muted small">Run transitions to failed_*.</div>
+                </div>
+                <input type="checkbox" id="setting-notify_job_failed">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Queue drained</div>
+                  <div class="muted small">No active runs and workers idle.</div>
+                </div>
+                <input type="checkbox" id="setting-notify_queue_finish">
+              </label>
+            </div>
+            <div class="setting-group">
+              <div class="group-head">
+                <span>SMTP</span>
+                <span class="info" data-tip="SMTP credentials for email delivery.">i</span>
+              </div>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Host</div>
+                  <div class="muted small">SMTP server hostname.</div>
+                </div>
+                <input type="text" id="setting-smtp_host" placeholder="smtp.example.com">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Port</div>
+                  <div class="muted small">587 (STARTTLS) or 465 (SSL).</div>
+                </div>
+                <input type="number" id="setting-smtp_port" min="1" max="65535" step="1">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Username</div>
+                  <div class="muted small">Leave empty if not required.</div>
+                </div>
+                <input type="text" id="setting-smtp_user" placeholder="user@example.com">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Password</div>
+                  <div class="muted small">Stored in DB (masked in UI).</div>
+                </div>
+                <input type="password" id="setting-smtp_pass" placeholder="••••••••">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Use STARTTLS</div>
+                  <div class="muted small">Enable TLS upgrade.</div>
+                </div>
+                <input type="checkbox" id="setting-smtp_tls">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">Use SSL</div>
+                  <div class="muted small">Implicit SSL (disable STARTTLS).</div>
+                </div>
+                <input type="checkbox" id="setting-smtp_ssl">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">From</div>
+                  <div class="muted small">Sender address.</div>
+                </div>
+                <input type="text" id="setting-smtp_from" placeholder="FrameForge <noreply@example.com>">
+              </label>
+              <label class="setting-row">
+                <div>
+                  <div class="name">To</div>
+                  <div class="muted small">Recipient address.</div>
+                </div>
+                <input type="text" id="setting-smtp_to" placeholder="you@example.com">
+              </label>
+            </div>
+          </div>
+              <div class="actions" style="margin-top: 12px;">
+                <button class="btn primary" id="settings-save-notify">Save Settings</button>
+                <div class="status-msg" id="settings-msg-notify"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="docs" class="panel hidden">
+        <div class="panel-header">
+          <h2>Documentation</h2>
+          <p>FrameForge handbook embedded for quick reference. All features, flows, and FAQs in one place.</p>
+        </div>
+        <div class="docs-layout">
+          <aside class="docs-nav">
+            <div class="docs-nav-title">Pages</div>
+            <a href="#docs-overview" data-doc-target="overview" class="active">Overview</a>
+            <a href="#docs-quickstart" data-doc-target="quickstart">Quickstart</a>
+            <a href="#docs-orchestrators" data-doc-target="orchestrators">Orchestrators</a>
+            <a href="#docs-ui" data-doc-target="ui">Web UI</a>
+            <a href="#docs-autochar" data-doc-target="autochar">AutoChar</a>
+            <a href="#docs-tagger" data-doc-target="tagger">Tagger Models</a>
+            <a href="#docs-notifications" data-doc-target="notifications">Notifications</a>
+            <a href="#docs-workflow" data-doc-target="workflow">Workflow</a>
+            <a href="#docs-layout" data-doc-target="layout">Folders</a>
+            <a href="#docs-env" data-doc-target="env">Environment & Services</a>
+            <a href="#docs-gpu" data-doc-target="gpu">GPU & Training</a>
+            <a href="#docs-status" data-doc-target="status">Status & Colors</a>
+            <a href="#docs-clean" data-doc-target="clean">Cleaning</a>
+            <a href="#docs-api" data-doc-target="api">API</a>
+            <a href="#docs-faq" data-doc-target="faq">FAQ</a>
+          </aside>
+          <div class="docs-pages">
+            <div class="docs-page" id="docs-content">
+              <p class="muted">Loading documentation...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="autochar" class="panel hidden">
+        <div class="panel-header">
+          <h2>AutoChar Presets</h2>
+          <p>Edit remove lists directly in the browser.</p>
+        </div>
+        <div class="grid-2 autochar-layout">
+          <div>
+            <h3 class="subhead">Presets</h3>
+            <div id="autochar-list" class="cards"></div>
+          </div>
+          <div class="autochar-editor">
+            <h3 class="subhead">Create / Edit</h3>
+            <form id="autochar-form" class="form compact">
+              <input type="hidden" name="id" value="">
+              <label class="field">
+                <span>Name</span>
+                <input type="text" name="name" required placeholder="e.g. default">
+              </label>
+              <label class="field">
+                <span>Description</span>
+                <input type="text" name="description" placeholder="optional">
+              </label>
+              <label class="field full-width">
+                <span>Autoremove Tags (one per line or comma-separated)</span>
+                <textarea name="blockPatterns" rows="12" placeholder="*_hair, blue_hair, @colors:eyes, @animals:girl"></textarea>
+                <div class="muted small">Macros: use @&lt;file&gt; or @&lt;file&gt;:&lt;suffix&gt; (e.g. @colors:hair).</div>
+              </label>
+              <div class="actions" style="margin-top: 10px; gap: 10px;">
+                <button type="submit" class="btn primary">Save</button>
+                <button type="button" id="autochar-reset" class="btn ghost">New</button>
+                <div class="status-msg" id="autochar-msg"></div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="trainer" class="panel hidden">
+        <div class="panel-header">
+          <h2>Trainer</h2>
+          <p>Edit train profiles stored in the DB. Profiles override trainer defaults at run time.</p>
+        </div>
+        <div class="grid-2 trainer-layout">
+          <div class="trainer-list">
+            <h3 class="subhead">Profiles</h3>
+            <div id="train-profile-list" class="cards"></div>
+          </div>
+          <div class="trainer-editor">
+            <h3 class="subhead">Create / Edit</h3>
+            <form id="train-profile-form" class="form compact">
+              <input type="hidden" name="id" value="">
+              <div class="trainer-form-head">
+              <div class="trainer-form-fields">
+                <label class="field">
+                  <span>Name</span>
+                  <input type="text" name="name" required placeholder="e.g. balanced">
+                </label>
+                <label class="field">
+                  <span>Label</span>
+                  <input type="text" name="label" placeholder="optional">
+                </label>
+                <label class="field">
+                  <span>Category</span>
+                  <select id="train-profile-category-edit"></select>
+                </label>
+                <label class="field">
+                  <span>Tier</span>
+                  <select id="train-profile-tier-edit"></select>
+                </label>
+              </div>
+                <div class="trainer-form-tools">
+                  <div class="trainer-toggles">
+                    <label class="field inline">
+                      <input type="checkbox" id="train-profile-default">
+                      <span>Set as default profile</span>
+                    </label>
+                    <label class="field inline">
+                      <input type="checkbox" id="train-profile-advanced">
+                      <span>Advanced JSON</span>
+                    </label>
+                  </div>
+                  <div class="actions trainer-actions">
+                    <button type="submit" class="btn primary">Save</button>
+                    <button type="button" id="train-profile-reset" class="btn ghost">New</button>
+                    <button type="button" id="train-profile-delete" class="btn ghost">Delete</button>
+                  </div>
+                </div>
+              </div>
+              <div class="status-msg" id="train-profile-msg"></div>
+              <div id="train-profile-fields">
+                <div class="settings-grid">
+                  <div class="setting-group">
+                    <div class="group-head">
+                      <span>Trainer (SDXL LoRA)</span>
+                      <span class="info" data-tip="Trainer hyperparameters (from DB).">i</span>
+                    </div>
+                    <label class="setting-row">
+                      <div><div class="name">Base model</div></div>
+                      <input type="text" id="setting-trainer_base_model">
+                    </label>
+                    <label class="setting-row">
+                      <div><div class="name">VAE</div></div>
+                      <input type="text" id="setting-trainer_vae">
+                    </label>
+                    <label class="setting-row">
+                      <div><div class="name">Resolution</div></div>
+                      <input type="number" id="setting-trainer_resolution" min="512" max="1536" step="64">
+                    </label>
+                    <label class="setting-row">
+                      <div><div class="name">Batch size</div></div>
+                      <input type="number" id="setting-trainer_batch_size" min="1" max="8" step="1">
+                    </label>
+                    <label class="setting-row">
+                      <div><div class="name">Data loader workers</div></div>
+                      <input type="number" id="setting-trainer_dataloader_workers" min="0" max="16" step="1">
+                    </label>
+                    <label class="setting-row">
+                      <div><div class="name">Grad accum</div></div>
+                      <input type="number" id="setting-trainer_grad_accum" min="1" max="16" step="1">
+                    </label>
+                    <label class="setting-row">
+                      <div><div class="name">Epochs</div></div>
+                      <input type="number" id="setting-trainer_epochs" min="1" max="200" step="1">
+                    </label>
+                    <label class="setting-row">
+                      <div><div class="name">Max steps</div></div>
+                      <input type="number" id="setting-trainer_max_train_steps" min="0" step="100">
+                    </label>
+                    <label class="setting-row">
+                      <div><div class="name">Validation (split / steps)</div></div>
+                      <div class="setting-inputs setting-inputs-stack setting-inputs-wide">
+                        <label>
+                          <span class="muted small">Split</span>
+                          <input type="number" id="setting-trainer_validation_split" step="0.01" min="0" max="0.5">
+                        </label>
+                        <label>
+                          <span class="muted small">Steps</span>
+                          <input type="number" id="setting-trainer_validation_steps" min="0" step="1">
+                        </label>
+                      </div>
+                    </label>
+            <label class="setting-row">
+              <div><div class="name">LR / TE LR</div></div>
+              <div class="setting-inputs setting-inputs-stack">
+                <label>
+                  <span class="muted small">LR</span>
+                  <input type="number" id="setting-trainer_learning_rate" step="0.00001">
+                </label>
+                <label>
+                  <span class="muted small">TE LR</span>
+                  <input type="number" id="setting-trainer_te_learning_rate" step="0.00001">
+                </label>
+              </div>
+            </label>
+                    <label class="setting-row">
+                      <div><div class="name">Scheduler</div></div>
+                      <select id="setting-trainer_lr_scheduler">
+                        <option value="cosine">cosine</option>
+                        <option value="constant">constant</option>
+                      </select>
+                    </label>
+                    <label class="setting-row">
+                      <div><div class="name">Warmup steps</div></div>
+                      <input type="number" id="setting-trainer_lr_warmup_steps" min="0" step="10">
+                    </label>
+                    <label class="setting-row">
+                      <div><div class="name">Mixed precision</div></div>
+                      <select id="setting-trainer_mixed_precision">
+                        <option value="fp16">fp16</option>
+                        <option value="bf16">bf16</option>
+                        <option value="fp32">fp32</option>
+                      </select>
+                    </label>
+            <label class="setting-row">
+              <div><div class="name">Ranks (UNet / TE)</div></div>
+              <div class="setting-inputs setting-inputs-stack">
+                <label>
+                  <span class="muted small">UNet</span>
+                  <input type="number" id="setting-trainer_lora_rank" min="1" max="128" step="1">
+                </label>
+                <label>
+                  <span class="muted small">TE</span>
+                  <input type="number" id="setting-trainer_te_lora_rank" min="1" max="128" step="1">
+                </label>
+              </div>
+            </label>
+            <label class="setting-row">
+              <div><div class="name">Alpha (UNet / TE)</div></div>
+              <div class="setting-inputs setting-inputs-stack">
+                <label>
+                  <span class="muted small">UNet</span>
+                  <input type="number" id="setting-trainer_lora_alpha" min="1" max="128" step="1">
+                </label>
+                <label>
+                  <span class="muted small">TE</span>
+                  <input type="number" id="setting-trainer_te_lora_alpha" min="1" max="128" step="1">
+                </label>
+              </div>
+            </label>
+                    <label class="setting-row">
+                      <div><div class="name">Clip skip</div></div>
+                      <input type="number" id="setting-trainer_clip_skip" min="1" max="4" step="1">
+                    </label>
+            <label class="setting-row">
+              <div><div class="name">Min SNR / Noise offset</div></div>
+              <div class="setting-inputs setting-inputs-stack">
+                <label>
+                  <span class="muted small">Min SNR</span>
+                  <input type="number" id="setting-trainer_min_snr_gamma" step="0.1">
+                </label>
+                <label>
+                  <span class="muted small">Noise offset</span>
+                  <input type="number" id="setting-trainer_noise_offset" step="0.001">
+                </label>
+              </div>
+            </label>
+                    <label class="setting-row">
+                      <div><div class="name">Weight decay</div></div>
+                      <input type="number" id="setting-trainer_weight_decay" step="0.001">
+                    </label>
+                    <label class="setting-row">
+                      <div><div class="name">Latent cache</div></div>
+                      <div class="setting-inputs setting-inputs-stack setting-inputs-wide">
+                        <label class="inline"><input type="checkbox" id="setting-trainer_cache_latents"> cache latents</label>
+                        <label class="inline"><input type="checkbox" id="setting-trainer_cache_latents_to_disk"> cache to disk</label>
+                      </div>
+                    </label>
+            <label class="setting-row">
+              <div><div class="name">Buckets (min / max / step)</div></div>
+              <div class="setting-inputs setting-inputs-stack setting-inputs-wide">
+                <label>
+                  <span class="muted small">Min</span>
+                  <input type="number" id="setting-trainer_bucket_min_reso" step="16">
+                </label>
+                <label>
+                  <span class="muted small">Max</span>
+                  <input type="number" id="setting-trainer_bucket_max_reso" step="16">
+                </label>
+                <label>
+                  <span class="muted small">Step</span>
+                  <input type="number" id="setting-trainer_bucket_step" step="16">
+                </label>
+              </div>
+            </label>
+            <label class="setting-row">
+              <div><div class="name">Caption options</div></div>
+              <div class="setting-inputs setting-inputs-stack setting-inputs-wide">
+                <label class="inline"><input type="checkbox" id="setting-trainer_shuffle_caption"> shuffle</label>
+                <label>
+                  <span class="muted small">Keep tokens</span>
+                  <input type="number" id="setting-trainer_keep_tokens" min="0" max="10" step="1">
+                </label>
+                <label>
+                  <span class="muted small">Caption dropout</span>
+                  <input type="number" id="setting-trainer_caption_dropout" step="0.01" min="0" max="1">
+                </label>
+              </div>
+            </label>
+            <label class="setting-row">
+              <div>
+                <div class="name">Sample prompts</div>
+                <div class="muted small">Trigger is prepended automatically.</div>
+              </div>
+              <div class="setting-inputs setting-inputs-stack setting-inputs-wide">
+                <label>
+                  <span class="muted small">Prompt 1</span>
+                  <input type="text" id="setting-trainer_sample_prompt_1" placeholder="front view">
+                </label>
+                <label>
+                  <span class="muted small">Prompt 2</span>
+                  <input type="text" id="setting-trainer_sample_prompt_2" placeholder="face close up">
+                </label>
+                <label>
+                  <span class="muted small">Prompt 3</span>
+                  <input type="text" id="setting-trainer_sample_prompt_3" placeholder="sitting, smile">
+                </label>
+              </div>
+            </label>
+            <label class="setting-row">
+              <div><div class="name">Sampling cadence</div></div>
+              <div class="setting-inputs setting-inputs-stack setting-inputs-wide">
+                <label>
+                  <span class="muted small">Sample every N epochs</span>
+                  <input type="number" id="setting-trainer_sample_every_n_epochs" min="0" step="1">
+                </label>
+                <label>
+                  <span class="muted small">Save every N epochs</span>
+                  <input type="number" id="setting-trainer_save_every_n_epochs" min="0" step="1">
+                </label>
+              </div>
+            </label>
+            <label class="setting-row">
+              <div><div class="name">Guidance / Prediction</div></div>
+              <div class="setting-inputs setting-inputs-stack setting-inputs-wide">
+                <label>
+                  <span class="muted small">Guidance scale</span>
+                  <input type="number" id="setting-trainer_guidance_scale" step="0.1" min="0">
+                </label>
+                <label>
+                  <span class="muted small">Prediction type</span>
+                  <input type="text" id="setting-trainer_model_prediction_type" placeholder="epsilon">
+                </label>
+              </div>
+            </label>
+                    <label class="setting-row">
+                      <div><div class="name">Network dropout</div></div>
+                      <input type="number" id="setting-trainer_network_dropout" step="0.01" min="0" max="1">
+                    </label>
+            <label class="setting-row">
+              <div><div class="name">VAE mode</div></div>
+              <div class="setting-inputs setting-inputs-stack setting-inputs-wide">
+                <label class="inline"><input type="checkbox" id="setting-trainer_sdxl_no_half_vae"> no half VAE</label>
+              </div>
+            </label>
+            <label class="setting-row">
+              <div><div class="name">Optimizer</div></div>
+              <div class="setting-inputs setting-inputs-stack setting-inputs-wide">
+                <label>
+                  <span class="muted small">Type</span>
+                  <input type="text" id="setting-trainer_optimizer">
+                </label>
+                <label>
+                  <span class="muted small">Args</span>
+                  <input type="text" id="setting-trainer_optimizer_args" placeholder="beta2=0.99">
+                </label>
+                <label class="inline"><input type="checkbox" id="setting-trainer_use_8bit_adam"> use 8bit Adam</label>
+                <label class="inline"><input type="checkbox" id="setting-trainer_use_prodigy"> use Prodigy</label>
+              </div>
+            </label>
+            <label class="setting-row">
+              <div><div class="name">Grad checkpoint / Max grad norm</div></div>
+              <div class="setting-inputs setting-inputs-stack setting-inputs-wide">
+                <label class="inline"><input type="checkbox" id="setting-trainer_gradient_checkpointing"> grad checkpoint</label>
+                <label>
+                  <span class="muted small">Max grad norm</span>
+                  <input type="number" id="setting-trainer_max_grad_norm" step="0.1" min="0">
+                </label>
+              </div>
+            </label>
+                  </div>
+                </div>
+              </div>
+              <div id="train-profile-json" class="hidden">
+                <label class="field full-width">
+                  <span>Settings JSON</span>
+                  <textarea id="train-profile-json-text" rows="14" spellcheck="false"></textarea>
+                  <div class="muted small">Advanced users can edit the raw JSON overrides here.</div>
+                </label>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="corner-hover">
+    <div class="corner-hover-panel">
+      <div class="corner-hover-title">FrameForge</div>
+      <a href="https://github.com/MythosMachina/FrameForge" target="_blank" rel="noopener noreferrer">Copyright MythosMachina</a>
+      <a href="https://discord.gg/TB5DHMNa5J" target="_blank" rel="noopener noreferrer">Support Discord</a>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

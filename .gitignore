@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime data and logs
+_system/
+webapp/logs/
+ARCHIVE/
+INBOX/
+OUTPUTS/
+systemd/
+trainer/models/
+trainer/jobs/
+preset/*
+!preset/
+!preset/colors*
